@@ -1,6 +1,9 @@
 const http = require("node:http");
+const fs = require("node:fs");
+const path = require("node:path");
 
 let latestValue = null;
+const page = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url || "/", "http://localhost");
@@ -20,21 +23,20 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  if (url.pathname !== "/") {
-    res.writeHead(404);
-    res.end("Not found");
+  if (url.pathname === "/api/reading") {
+    res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+    res.end(JSON.stringify({ value: latestValue }));
     return;
   }
 
-  res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-  res.end(`<!doctype html>
-<html>
-  <head><meta charset="utf-8"><title>Smoke Level Monitor</title></head>
-  <body>
-    <h1>Smoke Level Monitor</h1>
-    <p>Latest sensor value: ${latestValue === null ? "Waiting for a reading" : latestValue}</p>
-  </body>
-</html>`);
+  if (url.pathname === "/") {
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+    res.end(page);
+    return;
+  }
+
+  res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+  res.end("Not found");
 });
 
 server.listen(3001, "127.0.0.1", () => {
