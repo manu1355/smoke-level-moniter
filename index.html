@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Smoke Level Monitor</title>
+</head>
+<body>
+  <h1>Smoke Level Monitor</h1>
+  <p>Sensor value: <span id="value">Loading...</span></p>
+
+  <script>
+    const display = document.getElementById("value");
+    const linkValue = new URLSearchParams(window.location.search).get("value");
+
+    async function showValue() {
+      if (linkValue !== null) {
+        display.textContent =
+          linkValue.trim() !== "" && Number.isFinite(Number(linkValue))
+            ? String(Number(linkValue))
+            : "Invalid value";
+        return;
+      }
+
+      try {
+        const response = await fetch("/api/reading");
+        if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+
+        const reading = await response.json();
+        display.textContent =
+          reading.value === null ? "Waiting for a reading" : reading.value;
+      } catch (error) {
+        console.error("Could not load the sensor reading:", error);
+        display.textContent = "Could not load reading";
+      }
+    }
+
+    showValue();
+  </script>
+</body>
+</html>
